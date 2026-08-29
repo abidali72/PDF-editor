@@ -1,6 +1,6 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { FileUpload } from './components/FileUpload';
-import { DocEditor } from './components/DocEditor';
+import DocEditor from './components/DocEditor';
 import { useConversion } from './hooks/useConversion';
 import { docxToHtml, htmlToDocx, downloadBlob, countWords } from './utils/docxConverter';
 import { api } from './utils/api';
@@ -18,7 +18,6 @@ function App() {
     job,
     startConversion,
     startPolling,
-    downloadResult,
     reset: resetConversion,
   } = useConversion();
 
@@ -111,7 +110,8 @@ function App() {
     setStatusMessage('');
   }, [resetConversion]);
 
-  const wordCount = countWords(htmlContent);
+  // ⚡ Optimization: Memoize word count calculation to avoid re-parsing HTML regex on unrelated parent renders
+  const wordCount = useMemo(() => countWords(htmlContent), [htmlContent]);
 
   return (
     <div className="app-container">
