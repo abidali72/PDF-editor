@@ -13,7 +13,8 @@ interface DocEditorProps {
   onContentChange: (html: string) => void;
 }
 
-export const DocEditor: React.FC<DocEditorProps> = ({
+// ⚡ Optimization: Memoize component to prevent unnecessary TipTap re-renders when parent state (like status messages or consent banner) changes
+export const DocEditorComponent: React.FC<DocEditorProps> = ({
   htmlContent,
   onContentChange,
 }) => {
@@ -117,7 +118,7 @@ export const DocEditor: React.FC<DocEditorProps> = ({
         </button>
         <button
           type="button"
-          onClick={() => editor.chain().focus().toggleParagraph().run()}
+          onClick={() => editor.chain().focus().setParagraph().run()}
           className={`toolbar-btn ${editor.isActive('paragraph') ? 'active' : ''}`}
           title="Paragraph"
         >
@@ -224,3 +225,6 @@ export const DocEditor: React.FC<DocEditorProps> = ({
     </div>
   );
 };
+
+export const DocEditor = React.memo(DocEditorComponent);
+export default DocEditor;
